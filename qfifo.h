@@ -1,7 +1,7 @@
 /**
  * Author: luoqi
  * Created Date: 2026-03-15 17:18:40
- * Last Modified: 2026-11-21 01:24:24
+ * Last Modified: 2026-12-22 23:46:0
  * Modified By: luoqi at <**@****>
  * Copyright (c) 2026 <*****>
  * Description:
@@ -24,10 +24,10 @@ extern "C" {
  * @brief Structure representing a kfifo.
  */
 typedef struct {
-    volatile size_t in;  // Write index of the qfifo (monotonic, unsigned wrap is safe)
-    volatile size_t out; // Read index of the qfifo (monotonic, unsigned wrap is safe)
+    volatile size_t in;  // Write index of the qfifo
+    volatile size_t out; // Read index of the qfifo
     size_t sz;           // Total size of the qfifo
-    size_t mask;         // sz - 1 when sz is a power of two, otherwise 0
+    size_t limit;        // 0 for power-of-two sizes, 2 * sz otherwise
     void  *buf;          // Pointer to the buffer
     size_t max_used;     // Maximum number of bytes used in the qfifo
     /* Optional lock callback: true = lock, false = unlock (may be NULL).
@@ -41,8 +41,8 @@ typedef struct {
  * @brief Initialize the fifo.
  * @param fifo Pointer to the fifo structure.
  * @param buf Pointer to the buffer.
- * @param sz Size of the buffer (power-of-two sizes use a faster offset path;
- *           non power-of-two sizes are also supported and kept wrap-safe).
+ * @param sz Size of the buffer (power-of-two sizes use a mask offset path;
+ *           non power-of-two sizes are supported and require sz <= SIZE_MAX / 2).
  * @param lock Optional lock callback, true = lock, false = unlock. May be NULL.
  *             Must be interrupt safe when the fifo is written from an ISR.
  * @return 0 on success, -1 on failure.
